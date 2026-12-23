@@ -1,0 +1,2 @@
+// Written by tools/build.py: the test files that `testoor impact` selects when each function changes.
+var RUNS={"post": ["test_limiter.py", "test_orders.py"], "route": ["test_limiter.py", "test_orders.py"], "create": ["test_limiter.py", "test_orders.py"], "total": ["test_limiter.py", "test_orders.py"], "eta1": ["test_limiter.py", "test_orders.py"], "eta2": ["test_limiter.py", "test_orders.py"], "set": ["test_limiter.py", "test_settings.py"], "app": ["test_limiter.py", "test_orders.py", "test_settings.py"], "allow": ["test_limiter.py"]};

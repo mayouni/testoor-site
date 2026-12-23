@@ -9,6 +9,7 @@ for(i=1;i<=12;i++){a=p(i/12,134);e("text",{x:a[0],y:a[1]+13,"text-anchor":"middl
 hand((d.getHours()%12+d.getMinutes()/60)/12,84,"#1c2630",11);hand(d.getMinutes()/60,126,"#b72a1a",6);e("circle",{cx:200,cy:200,r:11,fill:"#1c2630"});
 document.getElementById("now").textContent=d.toLocaleTimeString("en",{hour:"numeric",minute:"2-digit"})})();
 // The map. The calls are those of Testoor's graph of its Python example, and the functions those that each test file runs.
+// What to run after a change is Testoor's own answer for each function, written to map-data.js when the site is built.
 (function(){var svg=document.getElementById("map");if(!svg)return;
 var N={post:["Client.post",130,90],route:["post_order",410,90],create:["create_order",700,90],total:["total",1010,50],eta1:["orders.estimate_eta",1010,170],eta2:["routes.estimate_eta",700,230],set:["load_settings",130,350],app:["make_app",410,350],allow:["Limiter.allow",700,370]},
 E=[["post","route"],["route","create"],["create","total"],["create","eta1"],["route","eta2"]],R=[["post",0],["route",1],["create",2],["total",3],["eta1",3],["eta2",2],["set",0],["app",0],["allow",0]],
@@ -28,6 +29,7 @@ var on=mode[0]=="t"?T[mode[1]]:[],ch=mode[0]=="f"?mode[1]:null;
 E.forEach(function(e){var a=P[e[0]],b=P[e[1]],lit=on.indexOf(e[0])>=0&&on.indexOf(e[1])>=0;el("path",{d:small?"M"+a[0]+","+a[1]+"V"+b[1]+"H"+b[0]:"M"+a[0]+","+a[1]+"C"+(a[0]+140)+","+a[1]+" "+(b[0]-140)+","+b[1]+" "+b[0]+","+b[1],fill:"none",stroke:lit?"#0a5aa3":"#c9b996","stroke-width":lit?5:2.5})});
 for(k in P)node(k,P,small,on,ch);
 [].forEach.call(ask.querySelectorAll("button"),function(b){b.setAttribute("aria-pressed",mode[0]=="t"&&b.textContent==mode[1])});
-if(ch){var w=Object.keys(T).filter(function(t){return T[t].indexOf(ch)>=0});say.innerHTML="You change <b>"+N[ch][0]+"</b>. "+(w.length==3?"All three test files visit it, so all three run again.":"Run "+list(w)+" again. The 2 other test files can wait.")}
+if(ch){var w=RUNS[ch],rest=Object.keys(T).filter(function(t){return w.indexOf(t)<0}),also=T["test_limiter.py"].indexOf(ch)<0;
+say.innerHTML="You change <b>"+N[ch][0]+"</b>. Run "+list(w)+" again. "+(rest.length?list(rest)+" can wait.":"All three visit it.")+(also?" (<b>test_limiter.py</b> measures time, so Testoor does not watch it while it runs. To be safe, it runs again at every change.)":"")}
 else say.innerHTML="<b>"+mode[1]+"</b> visits "+on.length+" of the 9 functions, in blue. Now click any function to change it, and see which tests to run."}
 draw();var tm;addEventListener("resize",function(){clearTimeout(tm);tm=setTimeout(draw,150)})})();

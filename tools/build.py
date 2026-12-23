@@ -153,8 +153,19 @@ def page(slug):
 <header class="top"><div class="w bar"><a class="brand" href="index.html">Testoor</a><nav class="menu" aria-label="Main">{menu}</nav><a class="btn" href="start.html">Download</a></div>{band}</header>
 <main id="main">{body}</main>
 <footer><div class="w"><p>Testoor is a <a href="{SOFTANZA}">Softanza</a> project. © 2020–<span id="year">2026</span> Mansour Ayouni. Released under the <a href="{REPO}/blob/main/LICENSE">MIT licence</a>.</p></div></footer>
-<script src="assets/testoor.js"></script><script>document.getElementById("year").textContent=new Date().getFullYear()</script></body></html>
+<script src="assets/map-data.js"></script><script src="assets/testoor.js"></script><script>document.getElementById("year").textContent=new Date().getFullYear()</script></body></html>
 '''.replace('href="index.html"', 'href="./"')
+
+def map_answers():
+    """Testoor's answer for each function of the map: which test files to run again when it changes."""
+    import json, os, subprocess
+    ask = {"post": "routes.Client.post", "route": "routes.post_order", "create": "orders.create_order", "total": "orders.total", "eta1": "orders.estimate_eta",
+           "eta2": "routes.estimate_eta", "set": "config.load_settings", "app": "app.make_app", "allow": "limiter.Limiter.allow"}
+    said = {}
+    for k, f in ask.items():
+        r = subprocess.run([os.environ["TESTOOR"], "impact", str(ROOT / "data/shop.graph.json"), "--changed", "shop." + f, "--logbook", str(ROOT / "data/shop.run.json"), "--list"], capture_output=True, text=True)
+        said[k] = [x.strip().rsplit("/", 1)[-1] for x in r.stdout.splitlines() if x.strip()] or sys.exit(f"build: testoor impact gave no test for {f}: {r.stderr}")
+    return "// Written by tools/build.py: the test files that `testoor impact` selects when each function changes.\nvar RUNS=" + json.dumps(said) + ";\n"
 
 def pictures():
     from PIL import Image
@@ -165,4 +176,7 @@ for slug in PAGES:
     (ROOT / f"{slug}.html").write_text(page(slug), encoding="utf-8", newline="\n")
 (ROOT / "assets/star.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 24 24"><g fill="#0a5aa3"><rect x="-8" y="-8" width="16" height="16"/><rect x="-8" y="-8" width="16" height="16" transform="rotate(45)"/></g></svg>\n', encoding="utf-8")
 (ROOT / ".nojekyll").write_text("")
+import os
+if "TESTOOR" in os.environ: (ROOT / "assets/map-data.js").write_text(map_answers(), encoding="utf-8", newline="\n")
+else: print("build: TESTOOR is not set, so the map keeps the answers of its last build")
 pictures(); print(f"built {len(PAGES)} pages for Testoor {VERSION}")
