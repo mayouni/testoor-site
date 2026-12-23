@@ -2,7 +2,7 @@
    separated by space, nothing moves, and nothing scrolls sideways. */
 @font-face{font-family:Garamond;font-weight:400 800;font-display:swap;src:url(fonts/EBGaramond-normal.woff2) format("woff2")}
 @font-face{font-family:Garamond;font-weight:400 800;font-style:italic;font-display:swap;src:url(fonts/EBGaramond-italic.woff2) format("woff2")}
-@font-face{font-family:Inter;font-weight:400 700;font-display:swap;src:url(fonts/Inter-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(fonts/Inter-normal.woff2) format("woff2")}
 @font-face{font-family:Mono;font-weight:400;font-display:swap;src:url(fonts/IBMPlexMono-normal-400-latin.woff2) format("woff2")}
 @font-face{font-family:Mono;font-weight:600;font-display:swap;src:url(fonts/IBMPlexMono-normal-600-latin.woff2) format("woff2")}
 :root{--ink:#1c2630;--ink2:#46525e;--blue:#0a5aa3;--deep:#073f73;--pom:#b72a1a;--leaf:#2c6638;--stone:#f8f2e8;--line:#dccfb9}
@@ -15,8 +15,8 @@ h1,h2,h3,.brand{font-family:Garamond,Georgia,serif;font-weight:500;line-height:1
 h1{font-size:clamp(44px,5.6vw,82px);margin:0;max-width:16ch}h2{font-size:clamp(36px,4vw,54px);margin:0 0 20px;max-width:22ch}h3{font-size:33px;margin:44px 0 8px;color:var(--deep)}
 .top{position:sticky;top:0;z-index:9;background:#fff;border-bottom:1px solid var(--line)}.bar{display:flex;flex-wrap:wrap;align-items:center}
 .top a{text-decoration:none;color:var(--ink);font-size:19px}.top .brand{font-size:34px;padding:8px 0;margin-right:22px}
-.menu,.sub-menu{display:flex;flex-wrap:wrap}.menu a{padding:16px 13px 13px;border-bottom:3px solid transparent}.top a[aria-current]{border-color:var(--pom);color:var(--pom)}
-.sub-menu{margin-left:-11px}.sub-menu a{font-size:18px;padding:8px 11px 8px;border-bottom:3px solid transparent}.band{background:var(--stone)}
+.menu,.sub-menu{display:flex;flex-wrap:wrap}.menu a{padding:16px 13px}.top a[aria-current]{color:var(--pom)}.top:has(.band){border-bottom:0}
+.sub-menu a{font-size:18px;padding:9px 22px 9px 0}.band{background:var(--stone)}
 .btn{display:inline-block;text-decoration:none;font-weight:600;padding:14px 26px;border-radius:999px;background:var(--blue);color:#fff;border:2px solid var(--blue);font-size:19px}
 .top .btn{margin-left:auto;padding:7px 20px;color:#fff}.btn.two{background:#fff;color:var(--deep)}.acts{display:flex;flex-wrap:wrap;gap:14px;margin-top:30px}
 main>section{padding:96px 0 0}main>section.first{padding-top:64px}.prose{max-width:48rem}.prose p{margin:0 0 18px}.lede{font-size:22px;margin:24px 0 0;max-width:36em}
