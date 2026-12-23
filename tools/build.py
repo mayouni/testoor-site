@@ -58,10 +58,10 @@ first = lambda title, lede, *more: f'<section class="first"><div class="w"><h1>{
 MAP = '<div class="map"><div class="ask" id="ask"><span>Follow a test:</span></div><svg id="map" role="group" aria-label="A small shop written in Python: its nine functions and the calls between them"></svg><p class="say" id="say" aria-live="polite"></p></div>'
 
 MENU = [("Why", [("index", "Why")]),
-        ("How", [("verdicts", "Five verdicts"), ("change", "After a change"), ("repeat", "The same run, twice"), ("grades", "Six grades")]),
-        ("The gate", [("gate", "The gate")]),
+        ("How", [("verdicts", "Verdicts"), ("change", "Changes"), ("repeat", "Repeats"), ("grades", "Grades")]),
+        ("Gate", [("gate", "The gate")]),
         ("Languages", [("haro", "Haro"), ("python", "Python"), ("rust", "Rust")]),
-        ("Start", [("start", "Download"), ("book", "The book")])]
+        ("Start", [("start", "Download"), ("book", "Book")])]
 
 TEST = (BOOK / "examples/first-test/prices_narrated.haro").read_text(encoding="utf-8").replace("\r", "").split("\n\n", 1)[1].strip()
 GRADES = [("named", "The function is in the graph, and no test runs it."), ("observed", "A test runs it, and a claim of that test was wrong or never checked."),
