@@ -117,19 +117,37 @@ PAGES["haro"] = ("Haro", "In a program written in Haro, Testoor reads the progra
  + sec("Four lines are a test", sheet(lab("The test"), haro(saved(9, "my-test/my_narrated.haro").replace(", 16)", ", 15)") if ", 16)" in saved(9, "my-test/my_narrated.haro") else saved(9, "my-test/my_narrated.haro")), lab("What Testoor says"), out(run(9, "testoor walk my-test --prose"))))
  + sec("What Testoor adds for Haro", prose(ul("It draws the graph of the program by itself, with every call.", "It names a claim that the run never reached, by its own words, because it read the test before running it.", "It puts mistakes into a copy of the program, one at a time, and lists those that no test noticed.", "It tries a claim on hundreds of inputs, and shows the smallest one that breaks it.", "It lists the functions that read the time or chance.", "It gives the gate its evidence."))))
 
+def piece(path, begins, ends):
+    """The lines of a file of Testoor's own checks, from one that begins so to one that begins so: a test that runs there."""
+    lines = (TT / path).read_text(encoding="utf-8").replace("\r", "").split("\n")
+    a = next((i for i, l in enumerate(lines) if l.strip().startswith(begins)), None)
+    b = next((i for i in range(a, len(lines)) if lines[i].strip().startswith(ends)), None) if a is not None else None
+    if b is None: sys.exit(f"build: {path} holds no piece from {begins!r} to {ends!r}")
+    cut = len(lines[a]) - len(lines[a].lstrip())
+    return "\n".join(l[cut:] for l in lines[a:b + 1])
+code = lambda s: "<pre>" + esc(s) + "</pre>"
+NOTICE = ul("<b>killed</b>: a test failed, so your tests notice.", "<b>survived</b>: every test passed. The function is run by a test, and no test checks it.", "<b>unreached</b> or <b>unjudged</b>: Testoor could not say, and gives the reason.")
+
 PAGES["python"] = ("Python", "Testoor runs your pytest tests as they are.",
  first("Your pytest tests, as they are", "A plug-in for pytest prints what Testoor needs. You change no test, and every other run of pytest stays as it was.",
    prose("<h3>Install</h3>"), cmd(readme("python/README.md", "pip install")), prose("<h3>Run</h3>"), cmd(readme("python/README.md", "python -m pytest_testoor manifest tests > tours.json\ntestoor run tours.json --prose")),
    sheet(out(readme("python/README.md", "KEPT"))))
  + sec("What it sees", prose(ul("<b>Every thread.</b> A route that a test client serves on another thread, as FastAPI's does, is recorded too.", "<b>From the first import.</b> Code that only a fixture runs is part of the test's tour.", "<b>At no cost you can measure</b>, on Python 3.12 and later: one million calls take 0.05 second, with Testoor or without it.")))
- + sec("Then ask which tests to run", prose(p(f'After a change, Testoor lists the test files that it concerns. The <a href="{REPO}/tree/main/python">page of the plug-in</a> shows each step.'))))
+ + sec("Find what no test runs", prose(p("One command lists the functions that no test ran, and says why. The classes that no test runs at all come first. Here is the beginning of its answer for click, a well-known library.")), cmd(readme("python/README.md", "python -m pytest_testoor untested")), sheet(code(readme("python/README.md", "testoor untested:"))))
+ + sec("Would your tests notice?", prose(p("A test can run a function and check nothing of what it does. Testoor breaks each function that your tests ran, one at a time, in a copy of your project, and says what your tests did:"), NOTICE), cmd(readme("python/README.md", "python -m pytest_testoor mutate").removesuffix(" --out mutants.json")))
+ + sec("Check a rule on many inputs", prose(p("You write what is true of every input, and Testoor makes the inputs. This rule says that a total is the sum of its numbers:")), sheet(lab("A rule"), code(piece("python/inputs_case/tests/test_rules.py", '@for_all("xs list 0..6 of int -5..5"', "assert"))),
+       prose(p("The program under test loses a unit on each odd number. The rule fails, and Testoor makes the failing input simpler until one number is left:")), sheet(lab("What you read"), code(readme("python/README.md", "E       assert -4 == -3"))), prose(p("Such a test also runs under pytest alone.")))
+ + sec("Ask which tests to run", prose(p("After a change, Testoor lists the test files that it concerns."), f'<div class="acts"><a class="btn" href="{REPO}/blob/main/python/README.md">The guide, step by step</a><a class="btn two" href="campaigns.html">See it on known libraries</a></div>')))
 
 PAGES["rust"] = ("Rust", "Testoor runs a Rust project's tests, on a normal installation of Rust.",
  first("Your cargo tests, as they are", "A cargo command runs your project's tests with Testoor. Your files are never touched, and a normal installation of Rust is all it needs.",
    prose("<h3>Install</h3>"), cmd(readme("rust/cargo-testoor/README.md", "cargo install")), prose("<h3>Run</h3>"), cmd(readme("rust/cargo-testoor/README.md", "cargo testoor manifest --out tours.json\ntestoor run tours.json --prose")),
    sheet(out(readme("rust/cargo-testoor/README.md", "KEPT"))))
  + sec("What it records", prose(ul("Each module of tests is a tour, and so is each file of the folder <code>tests</code>.", "Every function that a tour runs is recorded, on every thread.", "When you change one test, only its own group is run again.")))
- + sec("Then ask which tests to run", prose(p(f'After a change, Testoor lists the tours that it concerns. The <a href="{REPO}/tree/main/rust/cargo-testoor">page of cargo-testoor</a> shows each step.'))))
+ + sec("Would your tests notice?", prose(p("A test can run a function and check nothing of what it does. Testoor stops each function that your tests ran, one at a time, and says what your tests did:"), NOTICE, p("Nothing is built again. On textwrap, a well-known library, the 45 tested functions took 0.8 second, and its tests noticed them all.")), cmd(readme("rust/cargo-testoor/README.md", "cargo testoor mutate").removesuffix(" --out mutants.json")))
+ + sec("Check a rule on many inputs", prose(p("You write what is true of every input, and the inputs are made for you. The function <code>half_and_back</code> halves each number, doubles it again, and adds them up. The rule says that nothing is lost on the way:")), sheet(lab("A rule"), code("#[test]\n" + piece("rust/cargo-testoor/rules_case/src/lib.rs", "fn adds_up()", "});") + "\n}")),
+       prose(p("An odd number loses a unit when it is halved. The rule fails, and the failing input is made simpler until one number is left:")), sheet(lab("What you read"), code(readme("rust/testoor-inputs/README.md", "assertion `left == right` failed"))), prose(p(f'The rules are a small crate of their own, <a href="{REPO}/blob/main/rust/testoor-inputs/README.md" style="white-space:nowrap">testoor-inputs</a>, and they run under <code>cargo test</code> alone.')))
+ + sec("Ask which tests to run", prose(p("After a change, Testoor lists the tours that it concerns."), f'<div class="acts"><a class="btn" href="{REPO}/blob/main/rust/cargo-testoor/README.md">The guide, step by step</a><a class="btn two" href="campaigns.html">See it on known libraries</a></div>')))
 
 FILES = [("Windows", "x86_64-windows.zip", "most computers with Windows"), ("Linux", "x86_64-linux.tar.gz", "most computers with Linux"), ("Linux on ARM", "aarch64-linux.tar.gz", "64-bit ARM"), ("Mac with Apple silicon", "aarch64-macos.tar.gz", "M1 and later"), ("Mac with Intel", "x86_64-macos.tar.gz", "older Macs")]
 PAGES["start"] = ("Download", "One program for Windows, Linux and macOS, with nothing else to install.",
