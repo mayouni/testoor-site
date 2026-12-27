@@ -12,7 +12,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 ap = argparse.ArgumentParser(); ap.add_argument("--book", default="../testoor-book"); ap.add_argument("--testoor", default="../testoor")
 a = ap.parse_args(); BOOK, TT = (ROOT / a.book).resolve(), (ROOT / a.testoor).resolve()
 VERSION = re.search(r'pub const version = "(.+?)"', (TT / "build.zig").read_text(encoding="utf-8"))[1]
-REPO = "https://github.com/mayouni/testoor"; READER = "https://mayouni.github.io/ayouni/books/testoor/en/"; SOFTANZA = "https://mayouni.github.io/stzsite/"
+REPO = "https://github.com/mayouni/testoor"; READER = "https://mayouni.github.io/ayouni/books/testoor/en/"; SHORT = "https://mayouni.github.io/ayouni/books/testoor-short/"; SOFTANZA = "https://mayouni.github.io/stzsite/"
 DL = f"{REPO}/releases/download/v{VERSION}/testoor-{VERSION}-"
 esc = lambda s: html.escape(s, quote=False)
 
@@ -136,9 +136,10 @@ PAGES["start"] = ("Download", "One program for Windows, Linux and macOS, with no
  first("Download Testoor", f"Version {VERSION}. One program, with nothing else to install. Free, under the MIT licence.",
    prose("<h3>Choose your system</h3>", ul(*[f'<a href="{DL}{f}">{n}</a>, {t}' for n, f, t in FILES]), p(f'Unpack the file and put <b>testoor</b> on your path, the list of folders where your system looks for programs. The <a href="{REPO}#install">installation page</a> gives the commands for each system.'), "<h3>Check it</h3>"), cmd("testoor version"))
  + sec("Then choose your language", prose(ul('<a href="python.html">Python</a>: run your pytest tests as they are.', '<a href="rust.html">Rust</a>: run your cargo tests as they are.', '<a href="haro.html">Haro</a>: write a test of four lines.'))))
-PAGES["book"] = ("The book", "Testoor: Testing for Refinement-Oriented Programming, by Mansour Ayouni.",
- f'<section class="first"><div class="w two-col"><img class="book-cover" src="assets/cover.webp" width="460" height="602" alt="The cover of the book Testoor"><div class="prose"><h1>The book</h1><p class="lede">Testoor: Testing for Refinement-Oriented Programming, by Mansour Ayouni. The fifth of the AYOUNI books.</p><div class="acts"><a class="btn" href="{READER}">Read it online</a><a class="btn two" href="https://mayouni.github.io/ayouni/books/testoor/book.pdf">Get the PDF</a></div></div></div></section>'
- + sec("Seven principles", prose(ul("Read the tests, do not rewrite them.", "Say exactly what happened.", "See the program as a graph.", "Write down what changes between two runs.", "Grade the evidence.", "Test the tests.", "Keep a person's verdict."), p("Every command in the book was run when the book was made, by Testoor itself, so every page is a test. It is free to read. Each page is a draft until its author has read it."))))
+PAGES["book"] = ("The books", "Testoor in two books by Mansour Ayouni: a short book to begin with, and the full book.",
+ f'<section class="first"><div class="w two-col"><img class="book-cover" src="assets/cover-short.webp" width="460" height="602" alt="The cover of Testoor, the short book"><div class="prose"><h1>Start with the short book</h1><p class="lede">From a first test to a change that you can trust, in 21 short chapters.</p><p>Its examples are small programs in Python, Haro and Rust. Each chapter ends with what to remember and an exercise.</p><div class="acts"><a class="btn" href="{SHORT}en/">Read it online</a><a class="btn two" href="{SHORT}book.pdf">Get the PDF</a></div></div></div></section>'
+ + sec("Then the full book", prose(p("Testoor: Testing for Refinement-Oriented Programming, by Mansour Ayouni, is the fifth of the AYOUNI books. Its 52 chapters explain each idea in depth."), f'<div class="acts"><a class="btn" href="{READER}">Read it online</a><a class="btn two" href="https://mayouni.github.io/ayouni/books/testoor/book.pdf">Get the PDF</a></div>'))
+ + sec("Seven principles in both", prose(ul("Read the tests, do not rewrite them.", "Say exactly what happened.", "See the program as a graph.", "Write down what changes between two runs.", "Grade the evidence.", "Test the tests.", "Keep a person's verdict."), p("Every command in the two books was run when the book was made. Both are free to read. Each page is a draft until its author has read it."))))
 
 def page(slug):
     title, about, body = PAGES[slug]; part = next(m for m in MENU if slug in dict(m[1]))
@@ -169,7 +170,7 @@ def map_answers():
 
 def pictures():
     from PIL import Image
-    for src, w, name in ((BOOK / "assets/cover/source/testour.webp", 1240, "testour"), (BOOK / "assets/cover/cover.png", 460, "cover")):
+    for src, w, name in ((BOOK / "assets/cover/source/testour.webp", 1240, "testour"), (BOOK / "short/assets/cover/cover.png", 460, "cover-short")):
         i = Image.open(src).convert("RGB"); i.resize((w, i.height * w // i.width), Image.LANCZOS).save(ROOT / f"assets/{name}.webp", "WEBP", quality=84)
 
 for slug in PAGES:
