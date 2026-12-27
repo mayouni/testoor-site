@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the Testoor site: every page, from this one file.
 
-    python tools/build.py --book ../testoor-book --testoor ../testoor
+    python tools/build.py --book ../testoor-book --testoor ../testoor --campaigns ../testoor-campaigns
 
 Every test, command and result on a page is read from its source when the site is built: the book's chapters, whose
 commands were run when the book was made, and Testoor's own pages. Nothing that a program printed is typed here.
@@ -9,8 +9,8 @@ commands were run when the book was made, and Testoor's own pages. Nothing that 
 import argparse, html, pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-ap = argparse.ArgumentParser(); ap.add_argument("--book", default="../testoor-book"); ap.add_argument("--testoor", default="../testoor")
-a = ap.parse_args(); BOOK, TT = (ROOT / a.book).resolve(), (ROOT / a.testoor).resolve()
+ap = argparse.ArgumentParser(); ap.add_argument("--book", default="../testoor-book"); ap.add_argument("--testoor", default="../testoor"); ap.add_argument("--campaigns", default="../testoor-campaigns")
+a = ap.parse_args(); BOOK, TT, CAMP = (ROOT / a.book).resolve(), (ROOT / a.testoor).resolve(), (ROOT / a.campaigns).resolve()
 VERSION = re.search(r'pub const version = "(.+?)"', (TT / "build.zig").read_text(encoding="utf-8"))[1]
 REPO = "https://github.com/mayouni/testoor"; READER = "https://mayouni.github.io/ayouni/books/testoor/en/"; SHORT = "https://mayouni.github.io/ayouni/books/testoor-short/"; SOFTANZA = "https://mayouni.github.io/stzsite/"
 DL = f"{REPO}/releases/download/v{VERSION}/testoor-{VERSION}-"
@@ -57,7 +57,7 @@ p = lambda *x: "".join(f"<p>{i}</p>" for i in x)
 first = lambda title, lede, *more: f'<section class="first"><div class="w"><h1>{title}</h1><p class="lede">{lede}</p>' + "".join(more) + "</div></section>"
 MAP = '<div class="map"><div class="ask" id="ask"><span>Follow a test:</span></div><svg id="map" role="group" aria-label="A small shop written in Python: its nine functions and the calls between them"></svg><p class="say" id="say" aria-live="polite"></p></div>'
 
-MENU = [("Why", [("index", "Why")]),
+MENU = [("Why", [("index", "Why"), ("campaigns", "Campaigns")]),
         ("How", [("verdicts", "Verdicts"), ("change", "Changes"), ("repeat", "Repeats"), ("grades", "Grades")]),
         ("Gate", [("gate", "The gate")]),
         ("Languages", [("haro", "Haro"), ("python", "Python"), ("rust", "Rust")]),
@@ -140,6 +140,27 @@ PAGES["book"] = ("The books", "Testoor in two books by Mansour Ayouni: a short b
  f'<section class="first"><div class="w two-col"><img class="book-cover" src="assets/cover-short.webp" width="460" height="602" alt="The cover of Testoor, the short book"><div class="prose"><h1>Start with the short book</h1><p class="lede">From a first test to a change that you can trust, in 21 short chapters.</p><p>Its examples are small programs in Python, Haro and Rust. Each chapter ends with what to remember and an exercise.</p><div class="acts"><a class="btn" href="{SHORT}en/">Read it online</a><a class="btn two" href="{SHORT}book.pdf">Get the PDF</a></div></div></div></section>'
  + sec("Then the full book", prose(p("Testoor: Testing for Refinement-Oriented Programming, by Mansour Ayouni, is the fifth of the AYOUNI books. Its 52 chapters explain each idea in depth."), f'<div class="acts"><a class="btn" href="{READER}">Read it online</a><a class="btn two" href="https://mayouni.github.io/ayouni/books/testoor/book.pdf">Get the PDF</a></div>'))
  + sec("Seven principles in both", prose(ul("Read the tests, do not rewrite them.", "Say exactly what happened.", "See the program as a graph.", "Write down what changes between two runs.", "Grade the evidence.", "Test the tests.", "Keep a person's verdict."), p("Every command in the two books was run when the book was made. Both are free to read. Each page is a draft until its author has read it."))))
+
+CAMPS = "https://github.com/mayouni/testoor-campaigns"
+def campaign(folder):
+    """A campaign's figures, read from its record, and a function that gives the block of its page that begins with a command."""
+    import json
+    figures = json.loads((CAMP / "campaigns" / folder / "records/summary.json").read_text(encoding="utf-8"))
+    text = (CAMP / "campaigns" / folder / "README.md").read_text(encoding="utf-8").replace("\r", "")
+    def shown(begins):
+        for b in re.findall(r"(?ms)^```\n(.*?)^```", text):
+            if b.startswith(begins): return "<pre>" + re.sub(r"^(&gt; .*)$", r"<b>\1</b>", esc(b.rstrip("\n")), flags=re.M) + "</pre>"
+        sys.exit(f"build: the page of campaign {folder} shows no block that begins {begins!r}")
+    return figures, shown
+C1, show1 = campaign("001-click-8.5.1"); C2, show2 = campaign("002-boltons")
+figures = lambda c: ul(f"<b>{c['claims_kept']:,}</b> checks of the library's own tests pass under Testoor, as they do under pytest.", f"<b>{c['run_by_no_test']}</b> of its {c['functions']} functions are run by no test.", f"<b>{c['noticed']}</b> of the {c['broken_on_purpose']} functions that we broke on purpose made a test fail.")
+PAGES["campaigns"] = ("Campaigns", "In a campaign, an AI agent studies a well-known library with Testoor, and Testoor judges every run.",
+ first("Testoor at work on known libraries", "In a campaign, an AI agent studies a well-known library with Testoor. Testoor runs the library's tests, shows where they do not look, and judges every run.")
+ + sec("How a campaign works", prose(ul("Testoor runs the library's own tests, with no change to them.", "It lists the functions that no test runs.", "We break each tested function on purpose, one at a time, and see whether a test fails.", "The agent studies the places that are left against the library's own documentation, and writes a short program for each finding."), p("A campaign documents and learns. What it finds stays in a public record, with the program that shows it.")))
+ + sec("Campaign 1: click", prose(p("click is one of the most used Python libraries for command-line programs, and its tests are careful."), figures(C1), p("One class of click's public interface, the command collection, had no test at all. The finding was one method away: when you mistype a command, click suggests the right name on a plain group, and gives no suggestion on a collection.")), sheet(lab("What click answers to a mistyped command"), show1("> python repro/suggestion.py")))
+ + sec("Campaign 2: boltons", prose(p("boltons is a collection of small utilities for Python: ordered sets, dictionaries with several values for a key, statistics, tracebacks."), figures(C2), p("Four defects were found, all of them in functions that no test runs. Three were already known to boltons. The fourth is new. A traceback is the list of calls that Python prints when an error stops a program. boltons saves one as plain data, and the object that it reads back can be neither saved again nor printed.")), sheet(lab("A traceback, saved and read back"), show2("> python repro/traceback_from_dict.py")))
+ + sec("What the two campaigns say", prose(ul("Both libraries are well tested: a function broken on purpose made a test fail almost every time.", "Every finding was in a function that no test runs. That list is where Testoor tells you to look.", "Comparing a class with a simple model, over thousands of random steps, found three of the four defects of boltons.")))
+ + sec("Testoor learns from each campaign", prose(p(f"Each campaign ends with a list of what Testoor does next: {C1['lessons'] + C2['lessons']} improvements so far. Two of them: Testoor gets a command that breaks each function of a Python program on purpose, and it records a comparison made over many inputs."), f'<div class="acts"><a class="btn" href="{CAMPS}">Read the full records</a><a class="btn two" href="{CAMPS}/blob/main/LESSONS.md">What Testoor learned</a></div>')))
 
 def page(slug):
     title, about, body = PAGES[slug]; part = next(m for m in MENU if slug in dict(m[1]))

@@ -4,7 +4,7 @@ The site of [Testoor](https://github.com/mayouni/testoor), Softanza's testing fr
 which reads each test, command and result from the book's chapters and from Testoor's own pages.
 
 ```
-TESTOOR=path/to/testoor python tools/build.py --book ../testoor-book --testoor ../testoor
+TESTOOR=path/to/testoor python tools/build.py --book ../testoor-book --testoor ../testoor --campaigns ../testoor-campaigns
 python tools/check.py
 ```
 
